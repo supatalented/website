@@ -1,11 +1,17 @@
 'use client'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+const WEB_APP_URL = 'https://supatalented.app'
+const PROMO_LINK_START_SECONDS = 25.5
+
 export default function HomePage() {
   const router = useRouter()
   const [showAboutPopup, setShowAboutPopup] = useState(false)
   const [selectedRole, setSelectedRole] = useState<number | null>(null)
   const [selectedFeature, setSelectedFeature] = useState<number | null>(null)
+  const [showPromo, setShowPromo] = useState(false)
+  const [showPromoLink, setShowPromoLink] = useState(false)
+  const promoDialogRef = useRef<HTMLDialogElement>(null)
   const aboutCloseButtonRef = useRef<HTMLButtonElement>(null)
   const heroShellRef = useRef<HTMLElement>(null)
   const heroLogoRef = useRef<HTMLDivElement>(null)
@@ -70,6 +76,12 @@ export default function HomePage() {
       requestAnimationFrame(() => window.scrollTo(0, position))
     }
   }, [])
+  const openPromo = () => {
+    promoDialogRef.current?.showModal()
+    setShowPromoLink(false)
+    setShowPromo(true)
+  }
+
   const openPolicy = (path: string) => {
     sessionStorage.setItem('supatalented-website-scroll', String(window.scrollY))
     router.push(path)
@@ -295,7 +307,7 @@ export default function HomePage() {
           margin-bottom: 10px;
           display: flex;
           flex-direction: column;
-          gap: 40px;
+          gap: clamp(12px, 2vh, 20px);
         }
         .cta {
           position: relative;
@@ -342,6 +354,59 @@ export default function HomePage() {
           font-weight: 900;
           line-height: 1.05;
           letter-spacing: 0.05em;
+        }
+        .cta.cta-promo {
+          background: #0E15DB;
+        }
+        .home-promo-screen {
+          position: fixed;
+          inset: 0;
+          width: 100%;
+          max-width: none;
+          height: 100%;
+          max-height: none;
+          margin: 0;
+          padding: 0;
+          border: 0;
+          overflow: hidden;
+          background: #000;
+          color: #fff;
+        }
+        .home-promo-screen[open] {
+          display: grid;
+          place-items: center;
+        }
+        .home-promo-screen::backdrop { background: #000; }
+        .home-promo-frame {
+          position: relative;
+          width: min(100vw, 56.25vh);
+          width: min(100vw, 56.25dvh);
+          aspect-ratio: 9 / 16;
+        }
+        .home-promo-frame video { display: block; width: 100%; height: 100%; object-fit: contain; }
+        .home-promo-link {
+          position: absolute;
+          inset: 46% 2% auto;
+          height: 9%;
+          border-radius: 8px;
+          cursor: pointer;
+        }
+        .home-promo-link:hover,
+        .home-promo-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        .home-promo-close {
+          position: absolute;
+          z-index: 1;
+          top: max(12px, env(safe-area-inset-top));
+          right: max(12px, env(safe-area-inset-right));
+          width: 44px;
+          height: 44px;
+          padding: 0;
+          border: 1px solid rgba(255, 255, 255, .55);
+          border-radius: 50%;
+          background: rgba(0, 0, 0, .78);
+          color: #fff;
+          font-size: 28px;
+          cursor: pointer;
         }
         .about-overlay {
           position: fixed;
@@ -512,8 +577,30 @@ export default function HomePage() {
         .feature-line { display: block; color: #46516a; font-size: 15px; line-height: 1.45; }
         .website-section-four .detail-panel { background: #e3edff; color: #071126; border-color: #0e15db; }
         .website-section-four .detail-panel strong { color: #0e15db; }
-        .website-action { display: inline-flex; align-items: center; justify-content: center; margin-top: 36px; padding: 16px 24px; border-radius: 9px; background: linear-gradient(135deg,#253eff,#0e15db); box-shadow: 0 14px 28px rgba(14,21,219,.25); color: #fdfd0e; font-weight: 900; letter-spacing: .04em; text-decoration: none; }
-        .website-action:hover { transform: translateY(-2px); }
+        .section-four-actions {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: clamp(8px, 2vw, 16px);
+          width: min(100%, 440px);
+          margin: 36px auto 0;
+        }
+        .section-four-actions .cta {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-sizing: border-box;
+          min-height: 48px;
+          padding: 8px 6px;
+          background-color: #071126;
+          text-align: center;
+          text-decoration: none;
+        }
+        .section-four-actions .cta.cta-promo { background: #0E15DB; }
+        .section-four-actions .cta::before { display: none; }
+        .section-four-actions .cta-title {
+          font-size: clamp(11px, 3.5vw, 18px);
+          white-space: nowrap;
+        }
         .website-footer { padding: 42px clamp(24px,5vw,80px); background: #071126; border-top: 3px solid #0e15db; color: #fff; font-family: Arial, Helvetica, sans-serif; }
         .footer-inner { width: min(1180px,100%); margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 24px; }
         .footer-company { font-size: 14px; font-weight: 800; line-height: 1.6; }
@@ -585,10 +672,13 @@ export default function HomePage() {
         </button>
         <div className="hero-layout-space" aria-hidden="true" />
         <div className="cta-wrap" ref={heroCtaRef}>
+          <button type="button" className="cta cta-promo" aria-haspopup="dialog" onClick={openPromo}>
+            <span className="cta-title">PROMO VIDEO</span>
+          </button>
           <button
             type="button"
             className="cta"
-            onClick={() => window.location.assign('https://supatalented.app')}
+            onClick={() => window.location.assign(WEB_APP_URL)}
           >
             <span className="cta-title">GET THE APP</span>
           </button>
@@ -671,7 +761,14 @@ export default function HomePage() {
               {features[selectedFeature].detail}
             </div>
           )}
-          <a className="website-action" href="https://supatalented.app">GET THE APP <span aria-hidden="true">&nbsp;↗</span></a>
+          <div className="section-four-actions">
+            <a className="cta" href={WEB_APP_URL}>
+              <span className="cta-title">GET THE APP</span>
+            </a>
+            <button type="button" className="cta cta-promo" aria-haspopup="dialog" onClick={openPromo}>
+              <span className="cta-title">PROMO VIDEO</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -689,6 +786,39 @@ export default function HomePage() {
           </nav>
         </div>
       </footer>
+      <dialog
+        className="home-promo-screen"
+        ref={promoDialogRef}
+        aria-label="SUPATALENTED promo video"
+        onClose={() => setShowPromo(false)}
+      >
+        <button
+          type="button"
+          className="home-promo-close"
+          aria-label="Close promo video"
+          onClick={() => promoDialogRef.current?.close()}
+        >
+          ×
+        </button>
+        {showPromo && (
+          <div className="home-promo-frame">
+            <video
+              src="/videos/supatalented-promo.mp4"
+              aria-label="SUPATALENTED promo video"
+              controls
+              controlsList="nofullscreen"
+              autoPlay
+              playsInline
+              onTimeUpdate={(event) =>
+                setShowPromoLink(event.currentTarget.currentTime >= PROMO_LINK_START_SECONDS)
+              }
+            />
+            {showPromoLink && (
+              <a className="home-promo-link" href={WEB_APP_URL} aria-label="supatalented.com — Get the app" />
+            )}
+          </div>
+        )}
+      </dialog>
       {showAboutPopup && (
         <div
           className="about-overlay"
