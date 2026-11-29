@@ -349,14 +349,22 @@ export default function HomePage() {
         }
         .cta-title {
           display: block;
-          color: #fdfd0e;
+          color: #0E15DB;
           font-size: 21px;
           font-weight: 900;
           line-height: 1.05;
           letter-spacing: 0.05em;
         }
-        .cta.cta-promo {
+        .cta-wrap .cta,
+        .section-four-actions .cta {
+          background: #FDFD0E;
+        }
+        .cta-wrap .cta.cta-promo,
+        .section-four-actions .cta.cta-promo {
           background: #0E15DB;
+        }
+        .cta.cta-promo .cta-title {
+          color: #FDFD0E;
         }
         .home-promo-screen {
           position: fixed;
@@ -591,11 +599,9 @@ export default function HomePage() {
           box-sizing: border-box;
           min-height: 48px;
           padding: 8px 6px;
-          background-color: #071126;
           text-align: center;
           text-decoration: none;
         }
-        .section-four-actions .cta.cta-promo { background: #0E15DB; }
         .section-four-actions .cta::before { display: none; }
         .section-four-actions .cta-title {
           font-size: clamp(11px, 3.5vw, 18px);
@@ -672,15 +678,15 @@ export default function HomePage() {
         </button>
         <div className="hero-layout-space" aria-hidden="true" />
         <div className="cta-wrap" ref={heroCtaRef}>
-          <button type="button" className="cta cta-promo" aria-haspopup="dialog" onClick={openPromo}>
-            <span className="cta-title">PROMO VIDEO</span>
-          </button>
           <button
             type="button"
             className="cta"
             onClick={() => window.location.assign(WEB_APP_URL)}
           >
             <span className="cta-title">GET THE APP</span>
+          </button>
+          <button type="button" className="cta cta-promo" aria-haspopup="dialog" onClick={openPromo}>
+            <span className="cta-title">PROMO VIDEO</span>
           </button>
         </div>
       </section>
